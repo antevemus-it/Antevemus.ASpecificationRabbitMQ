@@ -4,6 +4,22 @@ All notable changes to this package are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-20
+
+A PATCH release for PHP 8.5 and 8.6: the CI runs them, and the refusal of a `NAN` confirm timeout no longer warns on them. The values accepted and refused do not change.
+
+### Changed
+
+- **CI**: the test matrix runs PHP 8.2, 8.3, 8.4, 8.5 and 8.6 (8.5 and 8.6 added). The Quality workflow (mutation testing) runs on every push to `main` instead of every Monday: the code only changes with a push.
+
+### Fixed
+
+- `RabbitMqTransport`: the refusal of a confirm timeout that is not a positive number writes the value with `var_export` (`0.0`, `-1.0`, `-INF`, `NAN`). With `%s`, PHP 8.5 and later warned "unexpected NAN value was coerced to string" before the `InvalidArgumentException` of a `NAN` timeout, and a handler that turns warnings into exceptions gave the caller that warning instead of the refusal. The values accepted and refused do not change.
+
+### Notes
+
+- Suite: 164 → 166 tests with a RabbitMQ 3.13 broker, none skipped, on PHP 8.2.37, 8.3.37, 8.4.28, 8.5.14 and 8.6.1; without a broker 100 run and 66 are skipped (98 and 66 in 1.0.1). The two new tests are in `RabbitMqTransportTest`: a `NAN` confirm timeout refused with no warning, and the refusal naming each timeout it was given (`0.0`, `-1.0`, `-INF`, `NAN`).
+
 ## [1.0.1] - 2026-11-18
 
 ### Changed

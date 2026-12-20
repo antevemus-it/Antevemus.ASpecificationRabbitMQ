@@ -4,9 +4,8 @@ name: Quality
 # locally for 1.0.0, set one point below), against a real RabbitMQ 3.13: most of src/ is only exercised by the
 # tests that talk to the broker.
 on:
-  schedule:
-    # Mondays, 07:53 UTC.
-    - cron: '53 7 * * 1'
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:

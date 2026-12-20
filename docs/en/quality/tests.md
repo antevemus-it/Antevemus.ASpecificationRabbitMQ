@@ -1,6 +1,6 @@
 # Tests
 
-The suite runs with PHPUnit in three groups, `Unit`, `Contract` and `Broker`, in the CI of every push on PHP 8.2, 8.3 and 8.4, against a RabbitMQ 3.13 started as a service of the workflow:
+The suite runs with PHPUnit in three groups, `Unit`, `Contract` and `Broker`, in the CI of every push on PHP 8.2, 8.3, 8.4, 8.5 and 8.6, against a RabbitMQ 3.13 started as a service of the workflow:
 
 ```bash
 docker run -d -p 5672:5672 rabbitmq:3.13
@@ -20,6 +20,6 @@ The broker is read from `RABBITMQ_HOST`, `RABBITMQ_PORT`, `RABBITMQ_USER`, `RABB
 
 ## Mutation testing
 
-Infection runs over the whole `src/` in a scheduled workflow, against a RabbitMQ service, with minimum scores one point below the last measure. Measured for 1.0.0, and again for 1.0.1 with the battery of the core, with the same result: 274 mutants, 269 killed, 1 time-out, 4 escaped, all equivalent (constants of the clock of the wait off by one part in a million or a thousand, and a remaining time of exactly zero nanoseconds); MSI 98.54%, mutation code coverage 100%.
+Infection runs over the whole `src/` in the Quality workflow, on every push to `main`, against a RabbitMQ service, with minimum scores one point below the last measure. Measured for 1.0.0, and again for 1.0.1 with the battery of the core, with the same result: 274 mutants, 269 killed, 1 time-out, 4 escaped, all equivalent (constants of the clock of the wait off by one part in a million or a thousand, and a remaining time of exactly zero nanoseconds); MSI 98.54%, mutation code coverage 100%.
 
-The suite has 164 tests (98 run and 66 skipped without a broker).
+The suite has 166 tests (100 run and 66 skipped without a broker).

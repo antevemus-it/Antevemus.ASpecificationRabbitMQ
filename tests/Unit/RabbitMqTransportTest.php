@@ -20,7 +20,7 @@ use PHPUnit\Framework\TestCase;
  * RabbitMqTransport without a broker: the answers of a scripted broker mapped to the result, the publish
  * itself, the connection kept and replaced, and an unreachable broker.
  *
- * @version    1.0.0
+ * @version    1.0.2
  * @package    Antevemus\ASpecificationRabbitMQ\Tests
  * @subpackage Unit
  */
@@ -38,12 +38,57 @@ final class RabbitMqTransportTest extends TestCase
         foreach ([0.0, -1.0, NAN] as $timeout) {
             try {
                 new RabbitMqTransport(new RabbitMqConnector(), confirmTimeout: $timeout);
-                self::fail("$timeout: no exception");
+                self::fail(var_export($timeout, true) . ': no exception');
             } catch (InvalidArgumentException $e) {
                 self::assertStringStartsWith('The confirm timeout must be a positive number of seconds, ', $e->getMessage());
             }
         }
         self::assertInstanceOf(RabbitMqTransport::class, new RabbitMqTransport(new RabbitMqConnector(), confirmTimeout: 0.001));
+    }
+
+    public function testANanConfirmTimeoutIsRefusedWithNoWarning(): void
+    {
+        $warnings = [];
+        set_error_handler(static function (int $severity, string $message) use (&$warnings): bool {
+            $warnings[] = $message;
+
+            return true;
+        });
+        try {
+            new RabbitMqTransport(new RabbitMqConnector(), confirmTimeout: NAN);
+            self::fail('NAN: no exception');
+        } catch (InvalidArgumentException $e) {
+            self::assertSame('The confirm timeout must be a positive number of seconds, NAN given.', $e->getMessage());
+        } finally {
+            restore_error_handler();
+        }
+        self::assertSame([], $warnings);
+    }
+
+    public function testTheRefusalNamesTheTimeoutItWasGiven(): void
+    {
+        $warnings = [];
+        set_error_handler(static function (int $severity, string $message) use (&$warnings): bool {
+            $warnings[] = $message;
+
+            return true;
+        });
+        try {
+            foreach (['0.0' => 0.0, '-1.0' => -1.0, '-INF' => -INF, 'NAN' => NAN] as $named => $timeout) {
+                try {
+                    new RabbitMqTransport(new RabbitMqConnector(), confirmTimeout: $timeout);
+                    self::fail("$named: no exception");
+                } catch (InvalidArgumentException $e) {
+                    self::assertSame("The confirm timeout must be a positive number of seconds, $named given.", $e->getMessage());
+                }
+            }
+            foreach ([0.001, 5.0] as $timeout) {
+                self::assertInstanceOf(RabbitMqTransport::class, new RabbitMqTransport(new RabbitMqConnector(), confirmTimeout: $timeout));
+            }
+        } finally {
+            restore_error_handler();
+        }
+        self::assertSame([], $warnings);
     }
 
     public function testEachAnswerOfTheBrokerBecomesTheResultOfItsMessage(): void

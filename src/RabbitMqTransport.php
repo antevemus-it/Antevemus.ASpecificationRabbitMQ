@@ -48,7 +48,7 @@ use Throwable;
  * $relay = new OutboxRelay($outbox, new RabbitMqTransport($connector), maxAttempts: 10);
  * </code>
  *
- * @version    1.0.0
+ * @version    1.0.2
  * @package    Antevemus\ASpecificationRabbitMQ
  * @author     Heliton Junior (CTO) - <contato@antevemus.com.br>
  * @copyright  Copyright (c) 2026 Antevemus Soluções Inovadoras em TI Ltda.
@@ -80,7 +80,7 @@ final class RabbitMqTransport implements IMessageTransport
         private readonly float $confirmTimeout = 5.0
     ) {
         if (!Amqp::isPositive($confirmTimeout)) {
-            throw new InvalidArgumentException(sprintf('The confirm timeout must be a positive number of seconds, %s given.', $confirmTimeout));
+            throw new InvalidArgumentException(sprintf('The confirm timeout must be a positive number of seconds, %s given.', var_export($confirmTimeout, true)));
         }
     }
 

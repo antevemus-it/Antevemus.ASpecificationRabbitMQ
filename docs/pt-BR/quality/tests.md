@@ -1,6 +1,6 @@
 # Testes
 
-A suíte roda com PHPUnit em três grupos, `Unit`, `Contract` e `Broker`, na CI de todo push em PHP 8.2, 8.3 e 8.4, contra um RabbitMQ 3.13 iniciado como serviço do workflow:
+A suíte roda com PHPUnit em três grupos, `Unit`, `Contract` e `Broker`, na CI de todo push em PHP 8.2, 8.3, 8.4, 8.5 e 8.6, contra um RabbitMQ 3.13 iniciado como serviço do workflow:
 
 ```bash
 docker run -d -p 5672:5672 rabbitmq:3.13
@@ -20,6 +20,6 @@ O broker é lido de `RABBITMQ_HOST`, `RABBITMQ_PORT`, `RABBITMQ_USER`, `RABBITMQ
 
 ## Teste de mutação
 
-O Infection roda sobre todo o `src/` num workflow agendado, contra um serviço RabbitMQ, com pisos um ponto abaixo da última medida. Medido na 1.0.0, e de novo na 1.0.1 com a bateria do núcleo, com o mesmo resultado: 274 mutantes, 269 mortos, 1 por tempo esgotado, 4 escapados, todos equivalentes (constantes do relógio da espera alteradas em uma parte por milhão ou por mil, e um tempo restante de exatamente zero nanossegundo); MSI 98,54 %, cobertura de código por mutação 100 %.
+O Infection roda sobre todo o `src/` no workflow Quality, a cada push na `main`, contra um serviço RabbitMQ, com pisos um ponto abaixo da última medida. Medido na 1.0.0, e de novo na 1.0.1 com a bateria do núcleo, com o mesmo resultado: 274 mutantes, 269 mortos, 1 por tempo esgotado, 4 escapados, todos equivalentes (constantes do relógio da espera alteradas em uma parte por milhão ou por mil, e um tempo restante de exatamente zero nanossegundo); MSI 98,54 %, cobertura de código por mutação 100 %.
 
-A suíte tem 164 testes (98 rodam e 66 são pulados sem um broker).
+A suíte tem 166 testes (100 rodam e 66 são pulados sem um broker).
